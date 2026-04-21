@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NutriSmart Pro</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="overlay"></div>
+
+<div class="main">
+
+    <h1 class="title">🍽️ NutriSmart Pro</h1>
+    <p class="subtitle">Your Personal AI Diet Planner</p>
+
+    <!-- CARD 1 -->
+    <div class="card">
+        <h2>⚡ Daily Nutrition Calculator</h2>
+
+        <form action="/predict" method="post">
+            <input type="number" name="weight" placeholder="Weight (kg)" required>
+            <input type="number" name="height" placeholder="Height (cm)" required>
+
+            <select name="gender">
+                <option value="M">Male</option>
+                <option value="F">Female</option>
+            </select>
+
+            <button>Calculate</button>
+        </form>
+
+        {% if calories %}
+        <div class="result-box">
+            <p>🔥 Calories: {{ calories }}</p>
+            <p>🍞 Carbs: {{ carbs }} g</p>
+            <p>🥩 Protein: {{ protein }} g</p>
+            <p>📊 BMI: {{ bmi }} ({{ bmi_status }})</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- CARD 2 -->
+    <div class="card">
+        <h2>🥗 Smart Diet Planner</h2>
+
+        <form action="/food" method="post">
+            <div id="foodInputs">
+                <div class="row">
+                    <input type="text" name="food[]" placeholder="Food name">
+                    <input type="number" name="qty[]" placeholder="Quantity">
+
+                    <select name="unit[]">
+                        <option value="g">Gram</option>
+                        <option value="ml">ML</option>
+                        <option value="pcs">Piece</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="btns">
+                <button type="button" onclick="addFood()">➕ Add Item</button>
+                <button type="submit">Calculate</button>
+            </div>
+        </form>
+
+        {% if food_total %}
+        <div class="result-box">
+            <h3>📋 Food Analysis</h3>
+
+            <ul>
+                {% for item, qty, unit, cal, carb, protein in food_list %}
+                <li>
+                    <strong>{{ item }}</strong> ({{ qty }} {{ unit }})  
+                    → {{ cal }} cal | {{ carb }}g carbs | {{ protein }}g protein
+                </li>
+                {% endfor %}
+            </ul>
+
+            <hr>
+
+            <p>🔥 Total Calories: {{ food_total }}</p>
+            <p>🍞 Total Carbs: {{ total_carb }} g</p>
+            <p>🥩 Total Protein: {{ total_protein }} g</p>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<script>
+function addFood() {
+    let div = document.getElementById("foodInputs");
+
+    let newRow = document.createElement("div");
+    newRow.classList.add("row");
+
+    newRow.innerHTML = `
+        <input type="text" name="food[]" placeholder="Food name">
+        <input type="number" name="qty[]" placeholder="Quantity">
+        <select name="unit[]">
+            <option value="g">Gram</option>
+            <option value="ml">ML</option>
+            <option value="pcs">Piece</option>
+        </select>
+    `;
+
+    div.appendChild(newRow);
+}
+</script>
+
+</body>
+</html>
